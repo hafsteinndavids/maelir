@@ -99,7 +99,7 @@ dialog input{background:var(--bg);color:var(--ink);border-color:var(--line)}
 
 <script>
 {
-const SVC=0xface, CH_DIST='0000fff2-0000-1000-8000-00805f9b34fb', CH_TILT='0000fff3-0000-1000-8000-00805f9b34fb';
+const SVC='0000face-0000-1000-8000-00805f9b34fb', BAT='0000180f-0000-1000-8000-00805f9b34fb', BATL='00002a19-0000-1000-8000-00805f9b34fb', DINFO='0000180a-0000-1000-8000-00805f9b34fb', CH_DIST='0000fff2-0000-1000-8000-00805f9b34fb', CH_TILT='0000fff3-0000-1000-8000-00805f9b34fb';
 const KEY='maelingar.v1', TAGKEY='maelingar.tag';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -156,13 +156,16 @@ function onDist(e){
 }
 function onTilt(e){const s=new TextDecoder().decode(e.target.value).match(/<(-?[\d.]+)>/);if(s){tilt=parseFloat(s[1]);sub()}}
 
+let step='';
+const errText=e=>{if(!e)return 'óþekkt villa';const t=[e.name,e.message].filter(x=>x&&x!=='undefined').join(': ');return t||String(e)};
 async function setup(){
  status('Tengist…','busy');
- const g=await dev.gatt.connect();
- const s=await g.getPrimaryService(SVC);
- const d=await s.getCharacteristic(CH_DIST);d.addEventListener('characteristicvaluechanged',onDist);await d.startNotifications();
+ step='tengja við mæli';const g=await dev.gatt.connect();
+ step='finna þjónustu';const s=await g.getPrimaryService(SVC);
+ step='finna mælirás';const d=await s.getCharacteristic(CH_DIST);d.addEventListener('characteristicvaluechanged',onDist);
+ step='hlusta á mælirás';await d.startNotifications();step='';
  try{const t=await s.getCharacteristic(CH_TILT);t.addEventListener('characteristicvaluechanged',onTilt);await t.startNotifications()}catch(e){}
- try{const b=await (await g.getPrimaryService('battery_service')).getCharacteristic('battery_level');battery=(await b.readValue()).getUint8(0);
+ try{const b=await (await g.getPrimaryService(BAT)).getCharacteristic(BATL);battery=(await b.readValue()).getUint8(0);
   b.addEventListener('characteristicvaluechanged',e=>{battery=e.target.value.getUint8(0);sub()});await b.startNotifications()}catch(e){}
  status(dev.name?dev.name.trim():'Tengt','on');sub();
 }
@@ -177,13 +180,17 @@ async function connect(){
  if(dev&&dev.gatt.connected){wantConnected=false;dev.gatt.disconnect();return}
  try{
   if(!dev){
-   dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]},{namePrefix:'DW0'}],optionalServices:[SVC,'battery_service','device_information']});
+   step='velja tæki';
+   const opt=[SVC,BAT,DINFO];
+   try{dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'DW0'}],optionalServices:opt})}
+   catch(e){if(e&&e.name==='NotFoundError')throw e;step='velja tæki (öll tæki)';dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:opt})}
    dev.addEventListener('gattserverdisconnected',()=>{status(wantConnected?'Sambandið rofnaði…':'Ekki tengt',wantConnected?'busy':'');tilt=null;sub();if(wantConnected)reconnect()});
   }
-  wantConnected=true;await setup();
+  wantConnected=true;$('warn').classList.remove('show');await setup();
  }catch(e){
   status('Ekki tengt');
-  if(e.name!=='NotFoundError')toast('Tenging mistókst: '+e.message);
+  if(!(e&&e.name==='NotFoundError'&&step==='velja tæki')){const w=$('warn');w.innerHTML='';w.textContent=`Tenging mistókst${step?' við að '+step:''}: ${errText(e)}`;w.classList.add('show')}
+  if(dev&&!dev.gatt.connected&&step.startsWith('velja'))dev=null;
  }
 }
 
