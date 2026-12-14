@@ -112,6 +112,26 @@ details.tl summary{padding:12px 14px;font-weight:700;cursor:pointer;min-height:4
 .tl .s{width:22px;flex:none;text-align:center;font-weight:800}
 .tl .s.done{color:var(--ok)}.tl .s.bad{color:var(--bad)}.tl .s.skip{color:var(--mute)}
 .tl .tv{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mute);flex:none}
+.okmsg{background:color-mix(in srgb,var(--ok) 16%,transparent);border-left:4px solid var(--ok);padding:8px 10px;border-radius:8px;font-size:14px;margin-top:8px}
+dialog.full{padding:0;width:min(720px,calc(100% - 16px));max-width:none;max-height:calc(100dvh - 24px);overflow:hidden}
+dialog.full[open]{display:flex;flex-direction:column}
+.ohead{padding:16px 16px 10px;border-bottom:1px solid var(--line)}
+.ohead h3{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:13px}
+.chips span{border-radius:20px;padding:2px 10px;background:var(--bg);border:1px solid var(--line)}
+.chips .done{color:var(--ok)}.chips .bad{color:var(--bad)}
+.obody{overflow:auto;-webkit-overflow-scrolling:touch;padding:0 0 8px}
+.obody h4{margin:14px 16px 4px;font-size:13px;color:var(--mute);font-weight:500}
+.orow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 10px;align-items:start;width:100%;padding:10px 16px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;text-align:left;white-space:normal;font-weight:500;line-height:1.3;min-height:0}
+.orow.cur{background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.orow .s{font-weight:800;text-align:center}
+.orow .s.done{color:var(--ok)}.orow .s.bad{color:var(--bad)}.orow .s.skip,.orow .s.todo{color:var(--mute)}
+.orow .t b{font-weight:800}
+.orow .av{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.orow .av.none{font-size:14px;font-weight:500;color:var(--mute)}
+.orow .d{grid-column:2/4;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 10px;font-variant-numeric:tabular-nums}
+.orow .d .dev{font-size:13px}
+.ofoot{display:flex;gap:8px;justify-content:flex-end;padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);border-top:1px solid var(--line);flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -158,6 +178,7 @@ details.tl summary{padding:12px 14px;font-weight:700;cursor:pointer;min-height:4
  <div id="hasjob" hidden>
   <div class="jhead">
    <h2 id="jtitle"></h2>
+   <button id="ovbtn">Yfirlit</button>
    <button id="exp" class="pri">Vista niðurstöður</button>
    <button id="more" aria-label="Fleiri aðgerðir">⋯</button>
   </div>
@@ -193,6 +214,11 @@ details.tl summary{padding:12px 14px;font-weight:700;cursor:pointer;min-height:4
   <button id="mClose">Loka verki</button>
   <button id="mCancel" class="pri">Til baka</button>
  </div>
+</dialog>
+<dialog id="ovw" class="full">
+ <div class="ohead"><h3 id="otitle">Yfirlit</h3><div class="chips" id="ochips"></div></div>
+ <div class="obody" id="obody"></div>
+ <div class="ofoot"><button id="ocopy">Afrita samantekt</button><button id="oclose" class="pri" autofocus>Loka</button></div>
 </dialog>
 <div class="toast" id="toast"></div>
 
@@ -360,6 +386,7 @@ const curTask=()=>job&&job.tasks[cur];
 const sheet=id=>job.sheets.find(s=>s.id===id);
 const res=t=>(job.results[t.id]||(job.results[t.id]={readings:[],note:'',skipped:false}));
 const need=t=>Math.max(1,t.count|0);
+const spread=r=>r.readings.length>1?Math.max(...r.readings.map(x=>x.m))-Math.min(...r.readings.map(x=>x.m)):0;
 const avg=r=>r.readings.length?r.readings.reduce((a,b)=>a+b.m,0)/r.readings.length:null;
 function tstate(t){
  const r=job.results[t.id];if(!r)return 'todo';
@@ -437,13 +464,15 @@ function renderTask(){
   <dl class="ft">
    ${t.from?`<dt>Frá</dt><dd>${esc(t.from)}</dd>`:''}${t.to?`<dt>Að</dt><dd>${esc(t.to)}</dd>`:''}
    ${t.expected!=null?`<dt>Líkan</dt><dd>${fmt(t.expected,2)} m (± ${fmt(tol,2)})</dd>`:''}
-   ${n>1?`<dt>Aflestrar</dt><dd>${r.readings.length} af ${n}${a!=null?` · meðaltal ${fmt(a)} m`:''}</dd>`:''}
+   ${n>1||r.readings.length>1?`<dt>Aflestrar</dt><dd>${n>1?`${r.readings.length} af ${n}`:r.readings.length}${a!=null&&r.readings.length>1?` · meðaltal ${fmt(a)} m`:''}</dd>`:''}
    ${t.why?`<dt>Til hvers</dt><dd>${esc(t.why)}</dd>`:''}
    ${r.note?`<dt>Athugas.</dt><dd>${esc(r.note)}</dd>`:''}
   </dl>
   ${r.skipped?`<div class="alert">Sleppt${r.note?': '+esc(r.note):''}. Mældu til að taka hana aftur inn.</div>`:''}
   ${r.readings.length?`<ol class="rd">${r.readings.map((x,i)=>`<li><span class="v">${fmt(x.m)}<span> m</span></span>${devHtml(x.m)}<span class="meta" style="margin-left:auto">${tm(x.t)}</span><button class="x" data-del="${i}" aria-label="Eyða aflestri">✕</button></li>`).join('')}</ol>`:''}
-  ${st==='bad'?`<div class="alert">Frávik frá líkani er meira en ${fmt(tol,2)} m. Athugaðu hvort rétt var miðað. Ef þú mælir aftur kemur nýi aflesturinn í stað þess gamla. Ef talan er rétt, ýttu á Næsta.</div>`:''}
+  ${spread(r)>0.02?`<div class="alert">Aflestrar dreifast um ${fmt(spread(r)*100,1)} cm. Eyddu röngum aflestri með ✕ ef einhver er vitlaus.</div>`:''}
+  ${st==='bad'?`<div class="alert">Frávik frá líkani er meira en ${fmt(tol,2)} m. Athugaðu hvort rétt var miðað. Ef þú mælir aftur bætist aflesturinn við og meðaltalið er notað; eyddu röngum aflestri með ✕. Ef talan er rétt, ýttu á Næsta.</div>`:''}
+  ${st==='done'?`<div class="okmsg">✓ Komið. Mældu aftur til að bæta við aflestri, eða ýttu á Næsta.</div>`:''}
   ${(st==='todo'||st==='part')&&!r.skipped?`<div class="wait">${dev&&dev.gatt.connected?'Bíð eftir mælingu…':'Tengdu mælinn til að mæla.'}</div>`:''}
   <div class="tnav">
    <button id="tprev" ${cur<=0?'disabled':''}>‹ Fyrri</button>
@@ -467,12 +496,12 @@ function next(){
 function jobReading(t,v,time){
  clearTimeout(advTimer);
  const R=res(t);R.skipped=false;
- if(R.readings.length>=need(t))R.readings.shift();
  R.readings.push({m:v,t:new Date(time).toISOString()});
  saveJob();renderJob();
  const s=tstate(t);
  if(s==='bad'){if(navigator.vibrate)navigator.vibrate([60,80,60]);toast('Mikið frávik frá líkani. Athugaðu mælinguna.',2500);return}
- if(s==='done'){toast(`${t.id}: ${fmt(v)} m skráð`);advTimer=setTimeout(next,1400)}
+ if(s==='done'&&R.readings.length===need(t)){const T=job.tasks;if(!T.some(x=>['todo','part'].includes(tstate(x)))){toast('Allar mælingar eru komnar. Vistaðu niðurstöðurnar.',3000);return}}
+ toast(`${t.id}: ${fmt(v)} m skráð${R.readings.length>1?` (aflestur ${R.readings.length})`:''}`);
 }
 
 /* ---------- Myndaskoðari ---------- */
@@ -555,6 +584,29 @@ function renderList(){
   return `<li><button data-go="${i}" class="${i===cur?'cur':''}"><span class="s ${s}">${sym[s]}</span><span>${esc(t.id)} · ${esc(t.title)}</span><span class="tv">${r&&r.readings.length?fmt(avg(r))+' m':''}</span></button></li>`}).join('')}</ul>`).join('');
 }
 $('tlbody').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);$('tl').open=false}});
+
+/* ---------- Yfirlit ---------- */
+function renderOverview(){
+ const T=job.tasks,c={done:0,bad:0,skip:0,part:0,todo:0};T.forEach(t=>c[tstate(t)]++);
+ $('otitle').textContent='Yfirlit · '+job.title;
+ $('ochips').innerHTML=`<span class="done">✓ ${c.done} í lagi</span>${c.bad?`<span class="bad">! ${c.bad} frávik</span>`:''}${c.part?`<span>◐ ${c.part} hálfkláruð</span>`:''}${c.skip?`<span>– ${c.skip} sleppt</span>`:''}<span>○ ${c.todo} ómæld</span>`;
+ const groups=[];T.forEach((t,i)=>{const g=t.group||(t.origin==='field'?'Bætt við á staðnum':'Mælingar');let G=groups.find(x=>x.g===g);if(!G)groups.push(G={g,l:[]});G.l.push([t,i])});
+ const sym={done:'✓',bad:'!',skip:'–',part:'◐',todo:'○'};
+ $('obody').innerHTML=groups.map(G=>`<h4>${esc(G.g)}</h4>${G.l.map(([t,i])=>{
+  const s=tstate(t),r=job.results[t.id]||{readings:[],note:''},a=avg(r),tol=t.tol??0.05,d=[];
+  if(r.readings.length>1)d.push(`${r.readings.length} aflestrar: ${r.readings.map(x=>fmt(x.m)).join(' · ')}`);
+  if(t.expected!=null)d.push(`Líkan ${fmt(t.expected,2)}`+(a!=null?` <span class="dev ${Math.abs(a-t.expected)>tol?'bad':'ok'}">${sgn(a-t.expected)}</span>`:''));
+  if(need(t)>1&&r.readings.length<need(t))d.push(`${r.readings.length} af ${need(t)}`);
+  if(r.skipped)d.push('Sleppt');
+  if(r.note)d.push('Athugas.: '+esc(r.note));
+  return `<button class="orow${i===cur?' cur':''}" data-go="${i}"><span class="s ${s}">${sym[s]}</span><span class="t"><b>${esc(t.id)}</b> ${esc(t.title)}</span>
+   <span class="av${a==null?' none':''}">${a!=null?fmt(a)+' m':r.skipped?'sleppt':'ómælt'}</span>${d.length?`<span class="d">${d.join('<span aria-hidden="true">·</span>')}</span>`:''}</button>`}).join('')}`).join('')||'<p style="padding:16px;margin:0;color:var(--mute)">Engar mælingar í verkinu enn.</p>';
+}
+$('ovbtn').onclick=()=>{renderOverview();$('ovw').showModal();$('obody').scrollTop=0};
+$('oclose').onclick=()=>$('ovw').close();
+$('ocopy').onclick=()=>copy(summary(),'Samantekt afrituð');
+$('obody').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){$('ovw').close();go(+b.dataset.go)}});
+$('ovw').addEventListener('click',e=>{if(e.target===$('ovw'))$('ovw').close()});
 
 /* ---------- Útflutningur ---------- */
 function summary(){
