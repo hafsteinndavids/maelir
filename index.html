@@ -4,61 +4,114 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fjarlægðamælingar</title>
-<meta name="claude:search" content="Vefapp sem tengist leysifjarlægðamæli yfir Bluetooth og skráir hverja mælingu sjálfkrafa. Notandinn tengist mælinum, merkir mælingar og afritar eða flytur listann út sem CSV. Stór nýjasta tala efst og listi fyrir neðan, gult og svart.">
+<meta name="claude:search" content="Vefapp sem tengist leysifjarlægðamæli yfir Bluetooth og skráir hverja mælingu sjálfkrafa. Í verkham opnar notandinn mælingaverk með ljósmyndum, grunnmynd eða skissu þar sem málalínur sýna hvað á að mæla, og hver mæling fer á sína línu. Líka hægt að taka mynd og teikna eigin línu. Gult og svart.">
 <meta name="theme-color" content="#151515">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#121212);--card:light-dark(#fff,#1d1d1c);--ink:light-dark(#151515,#f2f2ee);--mute:light-dark(#66665f,#a3a39b);--line:light-dark(#dcdcd6,#2e2e2c);--acc:#ffd60a;--head:#151515;--ok:#2f9e44;--bad:#e03131}
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#121212);--card:light-dark(#fff,#1d1d1c);--ink:light-dark(#151515,#f2f2ee);--mute:light-dark(#66665f,#a3a39b);--line:light-dark(#dcdcd6,#2e2e2c);--acc:#ffd60a;--head:#151515;--ok:#2f9e44;--bad:#e8590c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-header{background:var(--head);color:#f2f2ee;padding:calc(env(safe-area-inset-top) + 14px) 16px 22px}
-.wrap{max-width:640px;margin:0 auto}
+header{background:var(--head);color:#f2f2ee;padding:calc(env(safe-area-inset-top) + 14px) 16px 0}
+.wrap{max-width:720px;margin:0 auto}
 .top{display:flex;align-items:center;gap:10px;justify-content:space-between}
 h1{font-size:17px;font-weight:700;margin:0}
 .st{display:flex;align-items:center;gap:8px;font-size:14px;color:#c9c9c2}
 .dot{width:10px;height:10px;border-radius:50%;background:#666;flex:none}
 .dot.on{background:var(--ok)}.dot.busy{background:var(--acc)}
-.big{margin:22px 0 4px;font-size:clamp(64px,22vw,112px);font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{margin:18px 0 4px;font-size:clamp(64px,22vw,112px);font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
 .big small{font-size:.32em;font-weight:500;color:#f2f2ee;margin-left:.15em;letter-spacing:0}
+body.job .big{font-size:clamp(44px,13vw,64px);margin-top:10px}
 .sub{font-size:14px;color:#a9a9a2;min-height:21px}
 .flash{animation:fl .6s}@keyframes fl{from{color:#fff}to{color:var(--acc)}}
 @media(prefers-reduced-motion:reduce){.flash{animation:none}}
-.lbl{display:flex;gap:8px;margin-top:16px}
-input{font:inherit;font-size:16px;width:100%;padding:11px 12px;border-radius:10px;border:1px solid #3a3a37;background:#232322;color:#f2f2ee}
+.lbl{display:flex;gap:8px;margin-top:14px}
+input,textarea{font:inherit;font-size:16px;width:100%;padding:11px 12px;border-radius:10px;border:1px solid #3a3a37;background:#232322;color:#f2f2ee}
 input::placeholder{color:#85857e}
-button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:0;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line)}
-button.pri{background:var(--acc);color:#151515;border-color:var(--acc)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+body.job #tag{display:none}
+body.job .lbl{justify-content:flex-end}
+button,.btn{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+button.pri,.btn.pri{background:var(--acc);color:#151515;border-color:var(--acc)}
+button:focus-visible,input:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.45}
 header button{background:#2a2a28;color:#f2f2ee;border-color:#3a3a37}
 header button.pri{background:var(--acc);color:#151515}
+.btn input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.tabs{display:flex;gap:4px;margin-top:16px}
+.tabs button{flex:1;border-radius:10px 10px 0 0;border:0;background:#262624;color:#b4b4ac}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 main{padding:16px 16px calc(env(safe-area-inset-bottom) + 24px)}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .bar h2{font-size:15px;margin:0 auto 0 0}
-ol{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 8px 10px 14px;border-top:1px solid var(--line)}
-li:first-child{border-top:0}
+ol.log{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.log li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 8px 10px 14px;border-top:1px solid var(--line)}
+.log li:first-child{border-top:0}
 .n{color:var(--mute);font-size:13px;width:2.2em;font-variant-numeric:tabular-nums}
 .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 .v span{font-size:14px;font-weight:500;color:var(--mute)}
 .meta{grid-column:2;font-size:13px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap}
 .meta b{color:var(--ink);font-weight:500}
 .acts{grid-row:1/3;grid-column:3;display:flex;gap:2px}
-.acts button{min-width:44px;padding:0 8px;background:none;border:0;color:var(--mute);font-size:18px}
+.acts button,.x{min-width:44px;padding:0 8px;background:none;border:0;color:var(--mute);font-size:18px}
 .empty{padding:28px 16px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:14px}
+.empty p{margin:0 0 14px}
+.empty .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .note{font-size:13px;color:var(--mute);margin-top:18px}
-.note a{color:inherit}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#151515;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#151515;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px);z-index:9}
 .toast.show{opacity:1}
 dialog{border:0;border-radius:14px;padding:20px;background:var(--card);color:var(--ink);width:min(420px,calc(100% - 32px))}
 dialog::backdrop{background:#0008}
 dialog h3{margin:0 0 6px;font-size:18px}
 dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
-dialog input{background:var(--bg);color:var(--ink);border-color:var(--line)}
+dialog input,dialog textarea{background:var(--bg);color:var(--ink);border-color:var(--line)}
 .warn{background:#3a2a00;color:#ffe08a;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:14px;display:none}
 .warn.show{display:block}
+[hidden]{display:none!important}
+
+/* Verkhamur */
+.jhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.jhead h2{font-size:16px;margin:0 auto 0 0;line-height:1.25}
+.jhead h2 small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;background:var(--ok)}
+.task{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.task .grp{font-size:13px;color:var(--mute)}
+.task h3{font-size:20px;line-height:1.2;margin:2px 0 6px}
+.task h3 b{background:var(--acc);color:#151515;border-radius:6px;padding:0 6px;margin-right:6px;font-size:16px;vertical-align:2px}
+.task p{margin:0 0 8px}
+.ft{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:14px;margin-bottom:8px}
+.ft dt{color:var(--mute)}.ft dd{margin:0}
+.rd{list-style:none;margin:8px 0 0;padding:0}
+.rd li{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:4px 0}
+.rd .v{font-size:24px}
+.dev{font-size:14px;font-weight:700;border-radius:6px;padding:1px 7px}
+.dev.ok{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.dev.bad{background:color-mix(in srgb,var(--bad) 20%,transparent);color:var(--bad)}
+.alert{background:color-mix(in srgb,var(--bad) 16%,transparent);border-left:4px solid var(--bad);padding:8px 10px;border-radius:8px;font-size:14px;margin-top:8px}
+.wait{font-size:14px;color:var(--mute);margin-top:6px}
+.tnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.tnav button{padding:0 6px;font-size:14px}
+.viewer{background:#0d0d0c;border-radius:14px;overflow:hidden;margin-bottom:12px}
+.vbar{display:flex;gap:6px;align-items:center;padding:6px;flex-wrap:wrap}
+.vbar span{color:#c9c9c2;font-size:13px;margin-right:auto;padding-left:6px}
+.vbar button{background:#2a2a28;color:#f2f2ee;border-color:#3a3a37;min-width:44px;padding:0 10px;font-size:14px}
+.vbar button.on{background:var(--acc);color:#151515}
+.scroller{overflow:auto;max-height:70vh;-webkit-overflow-scrolling:touch}
+.stage{position:relative;line-height:0}
+.stage img{width:100%;display:block;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;touch-action:auto}
+.stage.draw svg{touch-action:none;cursor:crosshair}
+.drawhint{background:var(--acc);color:#151515;font-size:14px;font-weight:700;padding:8px 12px;line-height:1.4}
+details.tl{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
+details.tl summary{padding:12px 14px;font-weight:700;cursor:pointer;min-height:44px}
+.tl h4{margin:6px 14px 2px;font-size:13px;color:var(--mute);font-weight:500}
+.tl ul{list-style:none;margin:0;padding:0 0 6px}
+.tl li button{width:100%;justify-content:flex-start;border:0;border-radius:0;background:none;font-weight:500;gap:10px;padding:0 14px;white-space:normal;text-align:left;line-height:1.25;min-height:44px}
+.tl li button.cur{background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.tl .s{width:22px;flex:none;text-align:center;font-weight:800}
+.tl .s.done{color:var(--ok)}.tl .s.bad{color:var(--bad)}.tl .s.skip{color:var(--mute)}
+.tl .tv{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mute);flex:none}
 </style>
 </head>
 <body>
@@ -75,9 +128,14 @@ dialog input{background:var(--bg);color:var(--ink);border-color:var(--line)}
    <button class="pri" id="conn">Tengja</button>
   </div>
   <div class="warn" id="warn">Þessi vafri styður ekki Bluetooth. Á iPhone skaltu opna síðuna í <b>Bluefy</b>; á Android í Chrome.</div>
+  <div class="tabs" role="tablist">
+   <button role="tab" id="tabFree" aria-selected="true">Frjálsar mælingar</button>
+   <button role="tab" id="tabJob" aria-selected="false">Mælingaverk</button>
+  </div>
  </div>
 </header>
-<main class="wrap">
+
+<main class="wrap" id="free">
  <div class="bar">
   <h2 id="cnt">Mælingar</h2>
   <button id="undo" disabled>Afturkalla</button>
@@ -85,8 +143,40 @@ dialog input{background:var(--bg);color:var(--ink);border-color:var(--line)}
   <button id="csv">CSV</button>
   <button id="clr">Hreinsa</button>
  </div>
- <ol id="list"></ol>
+ <div id="list"></div>
  <p class="note">Ýttu á tölu til að afrita hana. Merking í reitnum efst fer á næstu mælingu og helst þar til þú breytir henni. Listinn geymist í þessum síma.</p>
+</main>
+
+<main class="wrap" id="job" hidden>
+ <div id="nojob" class="empty">
+  <p>Opnaðu mælingaverk (.json) sem gervigreindin hefur undirbúið, eða byrjaðu nýtt verk með því að taka mynd.</p>
+  <div class="row">
+   <label class="btn pri">Opna verk<input type="file" id="openJob" accept=".json,application/json"></label>
+   <label class="btn">Nýtt verk með mynd<input type="file" id="newJobPhoto" accept="image/*"></label>
+  </div>
+ </div>
+ <div id="hasjob" hidden>
+  <div class="jhead">
+   <h2 id="jtitle"></h2>
+   <button id="exp" class="pri">Vista niðurstöður</button>
+   <button id="more" aria-label="Fleiri aðgerðir">⋯</button>
+  </div>
+  <div class="prog"><i id="progbar"></i></div>
+  <section class="task" id="task"></section>
+  <div class="viewer">
+   <div class="vbar">
+    <span id="vtitle"></span>
+    <button id="vplan">Grunnmynd</button>
+    <button id="vdraw">✎ Lína</button>
+    <label class="btn" style="background:#2a2a28;color:#f2f2ee;border-color:#3a3a37;min-width:44px;padding:0 10px;font-size:14px">📷<input type="file" id="addPhoto" accept="image/*"></label>
+    <button id="zout" aria-label="Minnka">−</button>
+    <button id="zin" aria-label="Stækka">+</button>
+   </div>
+   <div class="drawhint" id="drawhint" hidden>Dragðu línu með fingrinum frá upphafspunkti að endapunkti.</div>
+   <div class="scroller" id="scroller"><div class="stage" id="stage"><img id="img" alt=""><svg id="ov"></svg></div></div>
+  </div>
+  <details class="tl" id="tl"><summary id="tlsum">Allar mælingar</summary><div id="tlbody"></div></details>
+ </div>
 </main>
 
 <dialog id="dlg">
@@ -95,17 +185,30 @@ dialog input{background:var(--bg);color:var(--ink);border-color:var(--line)}
  <input id="di" autocomplete="off">
  <div class="row"><button id="dno">Hætta við</button><button class="pri" id="dyes">Vista</button></div>
 </dialog>
+<dialog id="menu">
+ <h3>Mælingaverk</h3>
+ <div style="display:grid;gap:8px;margin-top:10px">
+  <button id="mSum">Afrita samantekt (texti)</button>
+  <label class="btn">Opna annað verk<input type="file" id="openJob2" accept=".json,application/json"></label>
+  <button id="mClose">Loka verki</button>
+  <button id="mCancel" class="pri">Til baka</button>
+ </div>
+</dialog>
 <div class="toast" id="toast"></div>
 
 <script>
 {
 const SVC='0000face-0000-1000-8000-00805f9b34fb', BAT='0000180f-0000-1000-8000-00805f9b34fb', BATL='00002a19-0000-1000-8000-00805f9b34fb', DINFO='0000180a-0000-1000-8000-00805f9b34fb', CH_DIST='0000fff2-0000-1000-8000-00805f9b34fb', CH_TILT='0000fff3-0000-1000-8000-00805f9b34fb';
-const KEY='maelingar.v1', TAGKEY='maelingar.tag';
+const KEY='maelingar.v1', TAGKEY='maelingar.tag', TABKEY='maelingar.tab';
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(m,d=3)=>m.toFixed(d).replace('.',',');
+const sgn=(m,d=3)=>(m>=0?'+':'−')+fmt(Math.abs(m),d);
+const p2=n=>String(n).padStart(2,'0');
 const tm=t=>new Date(t).toLocaleTimeString('is-IS',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-const dt=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+tm(t)};
+const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const dt=t=>day(t)+' '+tm(t);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 let items=[], undoStack=[], dev=null, tilt=null, battery=null, wantConnected=false;
 try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
@@ -113,22 +216,32 @@ try{$('tag').value=localStorage.getItem(TAGKEY)||''}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
 $('tag').addEventListener('input',()=>{try{localStorage.setItem(TAGKEY,$('tag').value)}catch(e){}});
 
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),1800)}
+function toast(msg,ms){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),ms||1800)}
 async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg||'Afritað')}catch(e){
  const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
  try{document.execCommand('copy');toast(msg||'Afritað')}catch(_){toast('Gat ekki afritað')}ta.remove()}}
+async function saveFile(blob,name){
+ const file=new File([blob],name,{type:blob.type});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return true}}catch(e){if(e.name==='AbortError')return false}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);return true}catch(e){return false}
+}
 function remember(){undoStack.push(JSON.stringify(items));if(undoStack.length>30)undoStack.shift();$('undo').disabled=false}
 
+/* ---------- IndexedDB fyrir verk (myndir eru stórar) ---------- */
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('maelir',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+ const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv',mode);const q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+ return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k))}})();
+
+/* ---------- Frjálsar mælingar ---------- */
 function render(){
  $('cnt').textContent=items.length?`Mælingar (${items.length})`:'Mælingar';
- $('list').outerHTML=items.length?`<ol id="list">${items.map((it,i)=>`<li data-id="${it.id}">
+ $('list').innerHTML=items.length?`<ol class="log">${items.map((it,i)=>`<li data-id="${it.id}">
    <span class="n">${items.length-i}</span>
    <span class="v" data-act="copy">${fmt(it.m)}<span> m</span></span>
    <div class="meta">${it.tag?`<b>${esc(it.tag)}</b>`:''}<span>${tm(it.t)}</span></div>
    <div class="acts"><button data-act="edit" aria-label="Breyta merkingu">✎</button><button data-act="del" aria-label="Eyða">✕</button></div>
-  </li>`).join('')}</ol>`:`<div id="list" class="empty">Engar mælingar enn. Tengdu mælinn og mældu.</div>`;
+  </li>`).join('')}</ol>`:`<div class="empty">Engar mælingar enn. Tengdu mælinn og mældu.</div>`;
 }
-
 function showLatest(m,flash){
  const b=$('big');b.innerHTML=`${fmt(m)}<small>m</small>`;
  if(flash){b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash')}
@@ -139,6 +252,7 @@ function sub(){
 }
 function status(text,cls){$('stat').textContent=text;$('dot').className='dot '+(cls||'');$('conn').textContent=cls==='on'?'Aftengja':'Tengja';$('conn').classList.toggle('pri',cls!=='on')}
 
+/* ---------- Bluetooth ---------- */
 let buf='';
 function onDist(e){
  buf+=new TextDecoder().decode(e.target.value);
@@ -147,12 +261,18 @@ function onDist(e){
   buf=buf.slice(m.index+m[0].length);
   const v=parseFloat(m[2]);if(!isFinite(v))continue;
   if(m[1]&&m[1]!=='DT'){toast(`Óþekkt gildi: ${m[1]} ${m[2]}`);continue}
-  remember();
-  items.unshift({id:Date.now()+''+Math.random().toString(36).slice(2,6),m:v,t:Date.now(),tag:$('tag').value.trim()});
-  save();render();showLatest(v,true);
-  if(navigator.vibrate)navigator.vibrate(40);
+  reading(v);
  }
  if(buf.length>200)buf='';
+}
+function reading(v){
+ const t=Date.now();
+ const jt=tab==='job'&&job?curTask():null;
+ remember();
+ items.unshift({id:uid(),m:v,t,tag:jt?`${jt.id} ${jt.title}`:$('tag').value.trim()});
+ save();render();showLatest(v,true);
+ if(navigator.vibrate)navigator.vibrate(40);
+ if(jt)jobReading(jt,v,t);
 }
 function onTilt(e){const s=new TextDecoder().decode(e.target.value).match(/<(-?[\d.]+)>/);if(s){tilt=parseFloat(s[1]);sub()}}
 
@@ -189,13 +309,13 @@ async function connect(){
   wantConnected=true;$('warn').classList.remove('show');await setup();
  }catch(e){
   status('Ekki tengt');
-  if(!(e&&e.name==='NotFoundError'&&step==='velja tæki')){const w=$('warn');w.innerHTML='';w.textContent=`Tenging mistókst${step?' við að '+step:''}: ${errText(e)}`;w.classList.add('show')}
+  if(!(e&&e.name==='NotFoundError'&&step==='velja tæki')){const w=$('warn');w.textContent=`Tenging mistókst${step?' við að '+step:''}: ${errText(e)}`;w.classList.add('show')}
   if(dev&&!dev.gatt.connected&&step.startsWith('velja'))dev=null;
  }
 }
-
 $('conn').addEventListener('click',connect);
-$('list').parentNode.addEventListener('click',e=>{
+
+$('list').addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const li=b.closest('li');const it=items.find(x=>x.id===li.dataset.id);if(!it)return;
  const a=b.dataset.act;
@@ -204,31 +324,267 @@ $('list').parentNode.addEventListener('click',e=>{
  if(a==='edit')ask('Merking',`${fmt(it.m)} m · ${tm(it.t)}`,it.tag||'',v=>{remember();it.tag=v.trim();save();render()});
 });
 $('undo').addEventListener('click',()=>{const p=undoStack.pop();if(p){items=JSON.parse(p);save();render();toast('Afturkallað')}$('undo').disabled=!undoStack.length});
-const table=sep=>[['Nr','Merking','Fjarlægð (m)','Tími'],...items.slice().reverse().map((it,i)=>[i+1,it.tag||'',fmt(it.m,4),dt(it.t)])];
+const table=()=>[['Nr','Merking','Fjarlægð (m)','Tími'],...items.slice().reverse().map((it,i)=>[i+1,it.tag||'',fmt(it.m,4),dt(it.t)])];
 $('copy').addEventListener('click',()=>{if(!items.length)return toast('Engar mælingar');copy(table().map(r=>r.join('\t')).join('\n'),`${items.length} mælingar afritaðar`)});
 $('csv').addEventListener('click',async()=>{
  if(!items.length)return toast('Engar mælingar');
  const q=v=>/[;"\n]/.test(v)?`"${String(v).replace(/"/g,'""')}"`:v;
  const csv='﻿'+table().map(r=>r.map(q).join(';')).join('\r\n');
- const d=new Date(),name=`maelingar-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.csv`;
- const file=new File([csv],name,{type:'text/csv'});
- try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e.name==='AbortError')return}
- try{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
- catch(e){copy(csv,'CSV afritað')}
+ if(!await saveFile(new Blob([csv],{type:'text/csv'}),`maelingar-${day(Date.now())}.csv`))copy(csv,'CSV afritað');
 });
-$('clr').addEventListener('click',()=>{if(!items.length)return;ask('Hreinsa allar mælingar?',`${items.length} mælingar verða fjarlægðar. Hægt að afturkalla.`,null,()=>{remember();items=[];save();render();$('big').innerHTML='–<small>m</small>'})});
+$('clr').addEventListener('click',()=>{if(!items.length)return;ask('Hreinsa allar mælingar?',`${items.length} mælingar verða fjarlægðar. Hægt að afturkalla.`,null,()=>{remember();items=[];save();render();$('big').innerHTML='–<small>m</small>'},'Hreinsa')});
 
-function ask(title,msg,val,cb){
- const d=$('dlg');$('dt').textContent=title;$('dm').textContent=msg;
- $('di').style.display=val===null?'none':'';$('di').value=val||'';$('dyes').textContent=val===null?'Hreinsa':'Vista';
- const done=ok=>{d.close();$('dyes').onclick=$('dno').onclick=null;if(ok)cb($('di').value)};
+function ask(title,msg,val,cb,yes){
+ const d=$('dlg');$('dt').textContent=title;$('dm').textContent=msg;$('dm').hidden=!msg;
+ $('di').style.display=val===null?'none':'';$('di').value=val||'';$('dyes').textContent=yes||'Vista';
+ const done=ok=>{d.close();$('dyes').onclick=$('dno').onclick=$('di').onkeydown=null;if(ok)cb($('di').value)};
  $('dyes').onclick=()=>done(true);$('dno').onclick=()=>done(false);
- $('di').onkeydown=e=>{if(e.key==='Enter')done(true)};
- d.showModal();if(val!==null)$('di').focus();
+ $('di').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done(true)}};
+ d.showModal();if(val!==null)setTimeout(()=>$('di').focus(),50);
 }
 
+/* ---------- Flipar ---------- */
+let tab='free';
+function setTab(t){
+ tab=t;try{localStorage.setItem(TABKEY,t)}catch(e){}
+ $('tabFree').setAttribute('aria-selected',t==='free');$('tabJob').setAttribute('aria-selected',t==='job');
+ $('free').hidden=t!=='free';$('job').hidden=t!=='job';
+ document.body.classList.toggle('job',t==='job'&&!!job);
+ if(t==='job')renderJob();
+}
+$('tabFree').onclick=()=>setTab('free');$('tabJob').onclick=()=>setTab('job');
+
+/* ---------- Mælingaverk ---------- */
+let job=null, cur=0, view=null, zoom=1, drawing=false, advTimer=null;
+const curTask=()=>job&&job.tasks[cur];
+const sheet=id=>job.sheets.find(s=>s.id===id);
+const res=t=>(job.results[t.id]||(job.results[t.id]={readings:[],note:'',skipped:false}));
+const need=t=>Math.max(1,t.count|0);
+const avg=r=>r.readings.length?r.readings.reduce((a,b)=>a+b.m,0)/r.readings.length:null;
+function tstate(t){
+ const r=job.results[t.id];if(!r)return 'todo';
+ if(r.skipped)return 'skip';
+ if(r.readings.length>=need(t)){const a=avg(r);return t.expected!=null&&Math.abs(a-t.expected)>(t.tol??0.05)?'bad':'done'}
+ return r.readings.length?'part':'todo';
+}
+let saveT;
+function saveJob(){clearTimeout(saveT);saveT=setTimeout(()=>{job.updated=new Date().toISOString();idb.set('job',job).catch(()=>toast('Gat ekki vistað verkið í símanum'));idb.set('jobpos',{cur,view}).catch(()=>{})},300)}
+
+function validJob(j){
+ if(!j||typeof j!=='object'||!Array.isArray(j.sheets)||!Array.isArray(j.tasks))throw new Error('Þetta er ekki mælingaverk');
+ j.sheets=j.sheets.filter(s=>s&&s.id&&typeof s.image==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(s.image));
+ const ids=new Set(j.sheets.map(s=>s.id));
+ j.tasks=j.tasks.filter(t=>t&&t.id&&ids.has(t.sheet)&&Array.isArray(t.line)&&t.line.length===2);
+ j.tasks.forEach(t=>{if(t.plan&&!ids.has(t.plan.sheet))delete t.plan;if(typeof t.expected!=='number')t.expected=null});
+ j.results=j.results&&typeof j.results==='object'?j.results:{};
+ j.title=j.title||'Mælingaverk';
+ return j;
+}
+async function loadJobFile(f){
+ try{
+  const j=validJob(JSON.parse(await f.text()));
+  if(job&&job.id===j.id&&Object.keys(job.results).length&&!Object.keys(j.results).length){
+   ask('Sama verk er þegar opið','Opna nýja eintakið og henda mælingunum sem eru komnar í símann?',null,()=>openJob(j),'Opna og henda');return}
+  openJob(j);
+ }catch(e){toast('Gat ekki opnað verk: '+e.message,3500)}
+}
+function openJob(j,pos){
+ job=j;cur=0;view=null;zoom=1;drawing=false;
+ if(pos){cur=Math.min(pos.cur|0,job.tasks.length-1);view=pos.view||null}
+ else{const i=job.tasks.findIndex(t=>tstate(t)==='todo'||tstate(t)==='part');cur=i<0?0:i}
+ if(cur<0)cur=0;
+ saveJob();setTab('job');
+}
+$('openJob').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)loadJobFile(f)};
+$('openJob2').onchange=e=>{const f=e.target.files[0];e.target.value='';$('menu').close();if(f)loadJobFile(f)};
+
+function resizeImage(file,max=1600){
+ return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');
+   c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+   URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8))};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Gat ekki lesið myndina'))};im.src=u});
+}
+async function addPhoto(file){
+ const image=await resizeImage(file);
+ const n=job.sheets.filter(s=>s.origin==='field').length+1;
+ const s={id:'F'+uid(),title:`Mynd á staðnum ${n}`,kind:'photo',source:file.name||'myndavél',origin:'field',created:new Date().toISOString(),image};
+ job.sheets.push(s);view=s.id;saveJob();startDraw();
+}
+$('newJobPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ job=validJob({format:'maelingaverk/1',id:'stadur-'+uid(),title:'Mælingar á staðnum '+day(Date.now()),created:day(Date.now()),sheets:[],tasks:[]});
+ cur=0;setTab('job');try{await addPhoto(f)}catch(err){toast(err.message)}};
+$('addPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{await addPhoto(f)}catch(err){toast(err.message)}};
+
+function renderJob(){
+ const has=!!job;$('nojob').hidden=has;$('hasjob').hidden=!has;document.body.classList.toggle('job',has&&tab==='job');
+ if(!has)return;
+ const T=job.tasks, done=T.filter(t=>['done','bad','skip'].includes(tstate(t))).length;
+ $('jtitle').innerHTML=`${esc(job.title)}<small>${done} af ${T.length} lokið</small>`;
+ $('progbar').style.width=(T.length?done/T.length*100:0)+'%';
+ renderTask();renderViewer();renderList();
+}
+function renderTask(){
+ const t=curTask(), el=$('task');
+ if(!t){el.innerHTML=`<p style="margin:0">Engar mælingar í verkinu enn. Teiknaðu línu á myndina með <b>✎ Lína</b> eða taktu nýja mynd með 📷.</p>`;return}
+ const r=job.results[t.id]||{readings:[],note:'',skipped:false}, n=need(t), a=avg(r), tol=t.tol??0.05;
+ const devHtml=m=>t.expected==null?'':`<span class="dev ${Math.abs(m-t.expected)>tol?'bad':'ok'}">${sgn(m-t.expected)}</span>`;
+ const st=tstate(t);
+ el.innerHTML=`
+  ${t.group?`<div class="grp">${esc(t.group)}${t.origin==='field'?' · bætt við á staðnum':''}</div>`:t.origin==='field'?'<div class="grp">Bætt við á staðnum</div>':''}
+  <h3><b>${esc(t.id)}</b>${esc(t.title)}</h3>
+  ${t.desc?`<p>${esc(t.desc)}</p>`:''}
+  <dl class="ft">
+   ${t.from?`<dt>Frá</dt><dd>${esc(t.from)}</dd>`:''}${t.to?`<dt>Að</dt><dd>${esc(t.to)}</dd>`:''}
+   ${t.expected!=null?`<dt>Líkan</dt><dd>${fmt(t.expected,2)} m (± ${fmt(tol,2)})</dd>`:''}
+   ${n>1?`<dt>Aflestrar</dt><dd>${r.readings.length} af ${n}${a!=null?` · meðaltal ${fmt(a)} m`:''}</dd>`:''}
+   ${t.why?`<dt>Til hvers</dt><dd>${esc(t.why)}</dd>`:''}
+   ${r.note?`<dt>Athugas.</dt><dd>${esc(r.note)}</dd>`:''}
+  </dl>
+  ${r.skipped?`<div class="alert">Sleppt${r.note?': '+esc(r.note):''}. Mældu til að taka hana aftur inn.</div>`:''}
+  ${r.readings.length?`<ol class="rd">${r.readings.map((x,i)=>`<li><span class="v">${fmt(x.m)}<span> m</span></span>${devHtml(x.m)}<span class="meta" style="margin-left:auto">${tm(x.t)}</span><button class="x" data-del="${i}" aria-label="Eyða aflestri">✕</button></li>`).join('')}</ol>`:''}
+  ${st==='bad'?`<div class="alert">Frávik frá líkani er meira en ${fmt(tol,2)} m. Athugaðu hvort rétt var miðað. Ef þú mælir aftur kemur nýi aflesturinn í stað þess gamla. Ef talan er rétt, ýttu á Næsta.</div>`:''}
+  ${(st==='todo'||st==='part')&&!r.skipped?`<div class="wait">${dev&&dev.gatt.connected?'Bíð eftir mælingu…':'Tengdu mælinn til að mæla.'}</div>`:''}
+  <div class="tnav">
+   <button id="tprev" ${cur<=0?'disabled':''}>‹ Fyrri</button>
+   <button id="tnote">Athugas.</button>
+   <button id="tskip">${r.skipped?'Hætta við':'Sleppa'}</button>
+   <button id="tnext" class="pri" ${cur>=job.tasks.length-1?'disabled':''}>Næsta ›</button>
+  </div>`;
+ $('tprev').onclick=()=>go(cur-1);$('tnext').onclick=()=>go(cur+1);
+ $('tnote').onclick=()=>ask('Athugasemd',`${t.id} ${t.title}`,r.note||'',v=>{res(t).note=v.trim();saveJob();renderJob()});
+ $('tskip').onclick=()=>{const R=res(t);if(R.skipped){R.skipped=false;saveJob();renderJob();return}
+  ask('Sleppa mælingu?','Hvers vegna? (valkvætt)',R.note||'',v=>{R.skipped=true;R.note=v.trim();saveJob();next()},'Sleppa')};
+ el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{res(t).readings.splice(+b.dataset.del,1);saveJob();renderJob()});
+}
+function go(i){clearTimeout(advTimer);if(!job.tasks.length)return;cur=Math.max(0,Math.min(job.tasks.length-1,i));view=null;stopDraw();saveJob();renderJob();
+ document.getElementById('task').scrollIntoView({block:'nearest',behavior:'smooth'})}
+function next(){
+ const T=job.tasks;
+ for(let k=1;k<=T.length;k++){const i=(cur+k)%T.length;const s=tstate(T[i]);if(s==='todo'||s==='part'){go(i);return}}
+ renderJob();toast('Allar mælingar eru komnar. Vistaðu niðurstöðurnar.',3000);
+}
+function jobReading(t,v,time){
+ clearTimeout(advTimer);
+ const R=res(t);R.skipped=false;
+ if(R.readings.length>=need(t))R.readings.shift();
+ R.readings.push({m:v,t:new Date(time).toISOString()});
+ saveJob();renderJob();
+ const s=tstate(t);
+ if(s==='bad'){if(navigator.vibrate)navigator.vibrate([60,80,60]);toast('Mikið frávik frá líkani. Athugaðu mælinguna.',2500);return}
+ if(s==='done'){toast(`${t.id}: ${fmt(v)} m skráð`);advTimer=setTimeout(next,1400)}
+}
+
+/* ---------- Myndaskoðari ---------- */
+function viewSheetId(){const t=curTask();return view||(t?t.sheet:(job.sheets[job.sheets.length-1]||{}).id)}
+function renderViewer(){
+ const sid=viewSheetId(), s=sid&&sheet(sid), img=$('img');
+ const t=curTask(), planId=t&&t.plan&&t.plan.sheet;
+ $('vplan').hidden=!planId;$('vplan').classList.toggle('on',!!planId&&sid===planId&&sid!==t.sheet);
+ $('vplan').textContent=sid===planId&&t&&sid!==t.sheet?'Mynd':'Grunnmynd';
+ $('vdraw').classList.toggle('on',drawing);
+ if(!s){$('vtitle').textContent='Engin mynd';img.removeAttribute('src');$('ov').innerHTML='';return}
+ $('vtitle').textContent=s.title||s.source||'';
+ if(img.dataset.sid!==s.id){img.dataset.sid=s.id;img.src=s.image;img.onload=drawOv}
+ $('stage').style.width=(zoom*100)+'%';
+ $('stage').classList.toggle('draw',drawing);$('drawhint').hidden=!drawing;
+ drawOv();
+}
+function drawOv(){
+ const img=$('img'),svg=$('ov');if(!job||!img.naturalWidth)return;
+ const W=img.naturalWidth,H=img.naturalHeight,u=W/Math.max(1,img.clientWidth);
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const sid=img.dataset.sid,t=curTask();let h='';
+ const lineSvg=(x,i,on)=>{const [[a,b],[c,d]]=x.line,x1=a*W,y1=b*H,x2=c*W,y2=d*H,st=tstate(x);
+  const col=on?'#ffd60a':st==='done'?'#2f9e44':st==='bad'?'#e8590c':'#ffffff';
+  const sw=(on?5:3)*u,r=(on?7:5)*u,fs=(on?16:13)*u,mx=(x1+x2)/2,my=(y1+y2)/2;
+  const r2=job.results[x.id],val=r2&&r2.readings.length?fmt(avg(r2))+' m':'';
+  const lab=val?`${x.id} · ${val}`:x.id,lw=(lab.length*.6*fs)+10*u;
+  return `<g data-i="${i}" style="cursor:pointer">
+   <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-opacity=".55" stroke-width="${sw+4*u}" stroke-linecap="round"/>
+   <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>
+   <circle cx="${x1}" cy="${y1}" r="${r}" fill="${col}" stroke="#000" stroke-width="${2*u}"/><circle cx="${x2}" cy="${y2}" r="${r}" fill="${col}" stroke="#000" stroke-width="${2*u}"/>
+   <rect x="${mx-lw/2}" y="${my-fs*.85}" width="${lw}" height="${fs*1.6}" rx="${4*u}" fill="${on?'#ffd60a':'#151515'}" stroke="${col}" stroke-width="${1.5*u}"/>
+   <text x="${mx}" y="${my+fs*.35}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="${on?'#151515':'#fff'}" font-family="Hanken Grotesk,system-ui,sans-serif">${esc(lab)}</text>
+   <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="${30*u}"/></g>`};
+ const markSvg=(x,i,on)=>{const [a,b]=x.plan.at,cx=a*W,cy=b*H,st=tstate(x),r=(on?15:11)*u,fs=(on?13:11)*u;
+  const col=on?'#ffd60a':st==='done'?'#2f9e44':st==='bad'?'#e8590c':'#ffffff';
+  return `<g data-i="${i}" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" stroke="#000" stroke-width="${2*u}"/>
+   <text x="${cx}" y="${cy+fs*.35}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#151515" font-family="system-ui,sans-serif">${esc(x.id)}</text>
+   <circle cx="${cx}" cy="${cy}" r="${24*u}" fill="transparent"/></g>`};
+ const order=job.tasks.map((x,i)=>[x,i]).sort((p,q)=>(p[0]===t)-(q[0]===t));
+ for(const [x,i] of order){if(x.sheet===sid)h+=lineSvg(x,i,x===t)}
+ for(const [x,i] of order){if(x.plan&&x.plan.sheet===sid&&x.sheet!==sid)h+=markSvg(x,i,x===t)}
+ if(draft)h+=`<line x1="${draft[0][0]*W}" y1="${draft[0][1]*H}" x2="${draft[1][0]*W}" y2="${draft[1][1]*H}" stroke="#ffd60a" stroke-width="${5*u}" stroke-linecap="round" stroke-dasharray="${12*u} ${8*u}"/>`;
+ svg.innerHTML=h;
+}
+const ro=new ResizeObserver(()=>drawOv());ro.observe($('img'));
+$('ov').addEventListener('click',e=>{if(drawing)return;const g=e.target.closest('[data-i]');if(!g)return;const i=+g.dataset.i;
+ const t=job.tasks[i];if(i===cur&&view&&t.sheet!==view){view=t.sheet;renderViewer();return}
+ const keep=view&&t.plan&&t.plan.sheet===view?view:null;go(i);if(keep){view=keep;renderViewer()}});
+$('vplan').onclick=()=>{const t=curTask();if(!t||!t.plan)return;view=viewSheetId()===t.plan.sheet?t.sheet:t.plan.sheet;stopDraw();renderViewer()};
+$('zin').onclick=()=>{zoom=Math.min(4,zoom*1.5);renderViewer()};
+$('zout').onclick=()=>{zoom=Math.max(1,zoom/1.5);renderViewer()};
+
+/* ---------- Teikna línu ---------- */
+let draft=null,dragging=false;
+function startDraw(){drawing=true;draft=null;renderJob()}
+function stopDraw(){drawing=false;draft=null;$('stage').classList.remove('draw');$('drawhint').hidden=true;$('vdraw').classList.remove('on')}
+$('vdraw').onclick=()=>{if(!job.sheets.length){toast('Taktu fyrst mynd með 📷');return}drawing?(stopDraw(),drawOv()):startDraw()};
+const frac=e=>{const r=$('ov').getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))].map(v=>Math.round(v*10000)/10000)};
+$('ov').addEventListener('pointerdown',e=>{if(!drawing)return;e.preventDefault();$('ov').setPointerCapture(e.pointerId);dragging=true;const p=frac(e);draft=[p,p];drawOv()});
+$('ov').addEventListener('pointermove',e=>{if(!drawing||!dragging)return;draft[1]=frac(e);drawOv()});
+$('ov').addEventListener('pointerup',e=>{if(!drawing||!dragging)return;dragging=false;draft[1]=frac(e);
+ const img=$('img'),dx=(draft[1][0]-draft[0][0])*img.clientWidth,dy=(draft[1][1]-draft[0][1])*img.clientHeight;
+ if(Math.hypot(dx,dy)<20){draft=null;drawOv();toast('Of stutt lína. Dragðu frá upphafspunkti að endapunkti.');return}
+ const line=draft,sid=$('img').dataset.sid;
+ ask('Hvað ertu að mæla?','T.d. „Breidd dyraops“ eða „Gólf að neðri brún bita“','',v=>{
+  const n=job.tasks.filter(x=>x.origin==='field').length+1;
+  const t={id:'S'+n,title:v.trim()||`Mæling á staðnum ${n}`,sheet:sid,line,expected:null,tol:0.05,count:1,origin:'field',created:new Date().toISOString()};
+  job.tasks.push(t);cur=job.tasks.length-1;view=null;stopDraw();saveJob();renderJob();toast('Lína komin. Mældu núna.');
+ },'Vista línu');
+ $('dno').addEventListener('click',()=>{draft=null;drawOv()},{once:true});
+});
+
+/* ---------- Listi yfir mælingar ---------- */
+function renderList(){
+ const T=job.tasks,groups=[];T.forEach((t,i)=>{const g=t.group||(t.origin==='field'?'Bætt við á staðnum':'Mælingar');let G=groups.find(x=>x.g===g);if(!G)groups.push(G={g,l:[]});G.l.push([t,i])});
+ const sym={done:'✓',bad:'!',skip:'–',part:'◐',todo:'○'};
+ $('tlsum').textContent=`Allar mælingar (${T.length})`;
+ $('tlbody').innerHTML=groups.map(G=>`<h4>${esc(G.g)}</h4><ul>${G.l.map(([t,i])=>{const s=tstate(t),r=job.results[t.id];
+  return `<li><button data-go="${i}" class="${i===cur?'cur':''}"><span class="s ${s}">${sym[s]}</span><span>${esc(t.id)} · ${esc(t.title)}</span><span class="tv">${r&&r.readings.length?fmt(avg(r))+' m':''}</span></button></li>`}).join('')}</ul>`).join('');
+}
+$('tlbody').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);$('tl').open=false}});
+
+/* ---------- Útflutningur ---------- */
+function summary(){
+ const L=[`${job.title} · niðurstöður ${dt(Date.now())}`,''];
+ for(const t of job.tasks){const r=job.results[t.id],s=tstate(t);
+  let line=`${t.id} ${t.title}: `;
+  if(!r||(!r.readings.length&&!r.skipped))line+='ómælt';
+  else if(r.skipped)line+='sleppt';
+  else{const a=avg(r);line+=`${fmt(a)} m`;if(r.readings.length>1)line+=` (meðaltal ${r.readings.length}: ${r.readings.map(x=>fmt(x.m)).join(' / ')})`;
+   if(t.expected!=null)line+=` · líkan ${fmt(t.expected,2)}, frávik ${sgn(a-t.expected)}${s==='bad'?' ⚠':''}`}
+  if(r&&r.note)line+=` · ${r.note}`;
+  L.push(line)}
+ return L.join('\n');
+}
+$('exp').onclick=async()=>{
+ const out=Object.assign({},job,{exported:new Date().toISOString(),summary:summary()});
+ const d=new Date(),name=`${(job.title||'verk').replace(/[\\/:*?"<>|·]+/g,'-').replace(/\s+/g,' ').trim()} - niðurstöður ${day(d)} ${p2(d.getHours())}${p2(d.getMinutes())}.json`;
+ const ok=await saveFile(new Blob([JSON.stringify(out)],{type:'application/json'}),name);
+ if(ok)toast('Vistaðu skrána í verkefnamöppuna á OneDrive',3000);else{copy(summary(),'Gat ekki vistað skrá. Samantekt afrituð í staðinn')}
+};
+$('more').onclick=()=>$('menu').showModal();
+$('mCancel').onclick=()=>$('menu').close();
+$('mSum').onclick=()=>{$('menu').close();copy(summary(),'Samantekt afrituð')};
+$('mClose').onclick=()=>{$('menu').close();ask('Loka verki?','Mælingarnar í verkinu hverfa úr símanum. Vistaðu niðurstöðurnar fyrst ef þú hefur ekki gert það.',null,()=>{job=null;idb.del('job').catch(()=>{});document.body.classList.remove('job');renderJob()},'Loka verki')};
+
+/* ---------- Ræsing ---------- */
 if(!navigator.bluetooth)$('warn').classList.add('show');
 render();if(items[0])showLatest(items[0].m,false);sub();
+let t0='free';try{t0=localStorage.getItem(TABKEY)||'free'}catch(e){}
+Promise.all([idb.get('job'),idb.get('jobpos')]).then(([j,p])=>{if(j){job=j;job.results=job.results||{};cur=p?Math.min(p.cur|0,Math.max(0,job.tasks.length-1)):0;view=p&&p.view||null}}).catch(()=>{}).finally(()=>setTab(t0));
 }
 </script>
 </body>
