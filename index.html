@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fjarlægðamælingar</title>
+<meta name="claude:search" content="Vefapp sem tengist leysifjarlægðamæli yfir Bluetooth og skráir hverja mælingu sjálfkrafa. Notandinn tengist mælinum, merkir mælingar og afritar eða flytur listann út sem CSV. Stór nýjasta tala efst og listi fyrir neðan, gult og svart.">
+<meta name="theme-color" content="#151515">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#121212);--card:light-dark(#fff,#1d1d1c);--ink:light-dark(#151515,#f2f2ee);--mute:light-dark(#66665f,#a3a39b);--line:light-dark(#dcdcd6,#2e2e2c);--acc:#ffd60a;--head:#151515;--ok:#2f9e44;--bad:#e03131}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{background:var(--head);color:#f2f2ee;padding:calc(env(safe-area-inset-top) + 14px) 16px 22px}
+.wrap{max-width:640px;margin:0 auto}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+h1{font-size:17px;font-weight:700;margin:0}
+.st{display:flex;align-items:center;gap:8px;font-size:14px;color:#c9c9c2}
+.dot{width:10px;height:10px;border-radius:50%;background:#666;flex:none}
+.dot.on{background:var(--ok)}.dot.busy{background:var(--acc)}
+.big{margin:22px 0 4px;font-size:clamp(64px,22vw,112px);font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big small{font-size:.32em;font-weight:500;color:#f2f2ee;margin-left:.15em;letter-spacing:0}
+.sub{font-size:14px;color:#a9a9a2;min-height:21px}
+.flash{animation:fl .6s}@keyframes fl{from{color:#fff}to{color:var(--acc)}}
+@media(prefers-reduced-motion:reduce){.flash{animation:none}}
+.lbl{display:flex;gap:8px;margin-top:16px}
+input{font:inherit;font-size:16px;width:100%;padding:11px 12px;border-radius:10px;border:1px solid #3a3a37;background:#232322;color:#f2f2ee}
+input::placeholder{color:#85857e}
+button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:0;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+button.pri{background:var(--acc);color:#151515;border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45}
+header button{background:#2a2a28;color:#f2f2ee;border-color:#3a3a37}
+header button.pri{background:var(--acc);color:#151515}
+main{padding:16px 16px calc(env(safe-area-inset-bottom) + 24px)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar h2{font-size:15px;margin:0 auto 0 0}
+ol{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 8px 10px 14px;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+.n{color:var(--mute);font-size:13px;width:2.2em;font-variant-numeric:tabular-nums}
+.v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.v span{font-size:14px;font-weight:500;color:var(--mute)}
+.meta{grid-column:2;font-size:13px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap}
+.meta b{color:var(--ink);font-weight:500}
+.acts{grid-row:1/3;grid-column:3;display:flex;gap:2px}
+.acts button{min-width:44px;padding:0 8px;background:none;border:0;color:var(--mute);font-size:18px}
+.empty{padding:28px 16px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:14px}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.note a{color:inherit}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#151515;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px)}
+.toast.show{opacity:1}
+dialog{border:0;border-radius:14px;padding:20px;background:var(--card);color:var(--ink);width:min(420px,calc(100% - 32px))}
+dialog::backdrop{background:#0008}
+dialog h3{margin:0 0 6px;font-size:18px}
+dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+dialog input{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.warn{background:#3a2a00;color:#ffe08a;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:14px;display:none}
+.warn.show{display:block}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <h1>Fjarlægðamælingar</h1>
+   <div class="st"><span class="dot" id="dot"></span><span id="stat">Ekki tengt</span></div>
+  </div>
+  <div class="big" id="big">–<small>m</small></div>
+  <div class="sub" id="sub">Tengdu mælinn og ýttu á mælitakkann</div>
+  <div class="lbl">
+   <input id="tag" placeholder="Merking næstu mælingar, t.d. Eldhús breidd" autocomplete="off">
+   <button class="pri" id="conn">Tengja</button>
+  </div>
+  <div class="warn" id="warn">Þessi vafri styður ekki Bluetooth. Á iPhone skaltu opna síðuna í <b>Bluefy</b>; á Android í Chrome.</div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="bar">
+  <h2 id="cnt">Mælingar</h2>
+  <button id="undo" disabled>Afturkalla</button>
+  <button id="copy">Afrita allt</button>
+  <button id="csv">CSV</button>
+  <button id="clr">Hreinsa</button>
+ </div>
+ <ol id="list"></ol>
+ <p class="note">Ýttu á tölu til að afrita hana. Merking í reitnum efst fer á næstu mælingu og helst þar til þú breytir henni. Listinn geymist í þessum síma.</p>
+</main>
+
+<dialog id="dlg">
+ <h3 id="dt">Breyta mælingu</h3>
+ <p id="dm" style="margin:0 0 10px;color:var(--mute)"></p>
+ <input id="di" autocomplete="off">
+ <div class="row"><button id="dno">Hætta við</button><button class="pri" id="dyes">Vista</button></div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const SVC=0xface, CH_DIST='0000fff2-0000-1000-8000-00805f9b34fb', CH_TILT='0000fff3-0000-1000-8000-00805f9b34fb';
+const KEY='maelingar.v1', TAGKEY='maelingar.tag';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(m,d=3)=>m.toFixed(d).replace('.',',');
+const tm=t=>new Date(t).toLocaleTimeString('is-IS',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const dt=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+tm(t)};
+
+let items=[], undoStack=[], dev=null, tilt=null, battery=null, wantConnected=false;
+try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+try{$('tag').value=localStorage.getItem(TAGKEY)||''}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
+$('tag').addEventListener('input',()=>{try{localStorage.setItem(TAGKEY,$('tag').value)}catch(e){}});
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),1800)}
+async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg||'Afritað')}catch(e){
+ const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+ try{document.execCommand('copy');toast(msg||'Afritað')}catch(_){toast('Gat ekki afritað')}ta.remove()}}
+function remember(){undoStack.push(JSON.stringify(items));if(undoStack.length>30)undoStack.shift();$('undo').disabled=false}
+
+function render(){
+ $('cnt').textContent=items.length?`Mælingar (${items.length})`:'Mælingar';
+ $('list').outerHTML=items.length?`<ol id="list">${items.map((it,i)=>`<li data-id="${it.id}">
+   <span class="n">${items.length-i}</span>
+   <span class="v" data-act="copy">${fmt(it.m)}<span> m</span></span>
+   <div class="meta">${it.tag?`<b>${esc(it.tag)}</b>`:''}<span>${tm(it.t)}</span></div>
+   <div class="acts"><button data-act="edit" aria-label="Breyta merkingu">✎</button><button data-act="del" aria-label="Eyða">✕</button></div>
+  </li>`).join('')}</ol>`:`<div id="list" class="empty">Engar mælingar enn. Tengdu mælinn og mældu.</div>`;
+}
+
+function showLatest(m,flash){
+ const b=$('big');b.innerHTML=`${fmt(m)}<small>m</small>`;
+ if(flash){b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash')}
+}
+function sub(){
+ const p=[];if(battery!=null)p.push(`Rafhlaða ${battery}%`);if(tilt!=null)p.push(`Halli ${String(tilt).replace('.',',')}°`);
+ $('sub').textContent=dev&&dev.gatt.connected?(p.join(' · ')||'Tengt. Ýttu á mælitakkann'):'Tengdu mælinn og ýttu á mælitakkann';
+}
+function status(text,cls){$('stat').textContent=text;$('dot').className='dot '+(cls||'');$('conn').textContent=cls==='on'?'Aftengja':'Tengja';$('conn').classList.toggle('pri',cls!=='on')}
+
+let buf='';
+function onDist(e){
+ buf+=new TextDecoder().decode(e.target.value);
+ let m;
+ while((m=buf.match(/<([A-Z]*)(-?[\d.]+)>/))){
+  buf=buf.slice(m.index+m[0].length);
+  const v=parseFloat(m[2]);if(!isFinite(v))continue;
+  if(m[1]&&m[1]!=='DT'){toast(`Óþekkt gildi: ${m[1]} ${m[2]}`);continue}
+  remember();
+  items.unshift({id:Date.now()+''+Math.random().toString(36).slice(2,6),m:v,t:Date.now(),tag:$('tag').value.trim()});
+  save();render();showLatest(v,true);
+  if(navigator.vibrate)navigator.vibrate(40);
+ }
+ if(buf.length>200)buf='';
+}
+function onTilt(e){const s=new TextDecoder().decode(e.target.value).match(/<(-?[\d.]+)>/);if(s){tilt=parseFloat(s[1]);sub()}}
+
+async function setup(){
+ status('Tengist…','busy');
+ const g=await dev.gatt.connect();
+ const s=await g.getPrimaryService(SVC);
+ const d=await s.getCharacteristic(CH_DIST);d.addEventListener('characteristicvaluechanged',onDist);await d.startNotifications();
+ try{const t=await s.getCharacteristic(CH_TILT);t.addEventListener('characteristicvaluechanged',onTilt);await t.startNotifications()}catch(e){}
+ try{const b=await (await g.getPrimaryService('battery_service')).getCharacteristic('battery_level');battery=(await b.readValue()).getUint8(0);
+  b.addEventListener('characteristicvaluechanged',e=>{battery=e.target.value.getUint8(0);sub()});await b.startNotifications()}catch(e){}
+ status(dev.name?dev.name.trim():'Tengt','on');sub();
+}
+async function reconnect(){
+ for(let i=0;i<5&&wantConnected&&dev&&!dev.gatt.connected;i++){
+  try{await setup();return}catch(e){status('Reyni aftur…','busy');await new Promise(r=>setTimeout(r,1500*(i+1)))}
+ }
+ if(!dev||!dev.gatt.connected){status('Ekki tengt');sub()}
+}
+async function connect(){
+ if(!navigator.bluetooth){$('warn').classList.add('show');return}
+ if(dev&&dev.gatt.connected){wantConnected=false;dev.gatt.disconnect();return}
+ try{
+  if(!dev){
+   dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]},{namePrefix:'DW0'}],optionalServices:[SVC,'battery_service','device_information']});
+   dev.addEventListener('gattserverdisconnected',()=>{status(wantConnected?'Sambandið rofnaði…':'Ekki tengt',wantConnected?'busy':'');tilt=null;sub();if(wantConnected)reconnect()});
+  }
+  wantConnected=true;await setup();
+ }catch(e){
+  status('Ekki tengt');
+  if(e.name!=='NotFoundError')toast('Tenging mistókst: '+e.message);
+ }
+}
+
+$('conn').addEventListener('click',connect);
+$('list').parentNode.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const li=b.closest('li');const it=items.find(x=>x.id===li.dataset.id);if(!it)return;
+ const a=b.dataset.act;
+ if(a==='copy')copy(fmt(it.m),`Afritað: ${fmt(it.m)} m`);
+ if(a==='del'){remember();items=items.filter(x=>x!==it);save();render();toast('Eytt. Hægt að afturkalla')}
+ if(a==='edit')ask('Merking',`${fmt(it.m)} m · ${tm(it.t)}`,it.tag||'',v=>{remember();it.tag=v.trim();save();render()});
+});
+$('undo').addEventListener('click',()=>{const p=undoStack.pop();if(p){items=JSON.parse(p);save();render();toast('Afturkallað')}$('undo').disabled=!undoStack.length});
+const table=sep=>[['Nr','Merking','Fjarlægð (m)','Tími'],...items.slice().reverse().map((it,i)=>[i+1,it.tag||'',fmt(it.m,4),dt(it.t)])];
+$('copy').addEventListener('click',()=>{if(!items.length)return toast('Engar mælingar');copy(table().map(r=>r.join('\t')).join('\n'),`${items.length} mælingar afritaðar`)});
+$('csv').addEventListener('click',async()=>{
+ if(!items.length)return toast('Engar mælingar');
+ const q=v=>/[;"\n]/.test(v)?`"${String(v).replace(/"/g,'""')}"`:v;
+ const csv='﻿'+table().map(r=>r.map(q).join(';')).join('\r\n');
+ const d=new Date(),name=`maelingar-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.csv`;
+ const file=new File([csv],name,{type:'text/csv'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e.name==='AbortError')return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+ catch(e){copy(csv,'CSV afritað')}
+});
+$('clr').addEventListener('click',()=>{if(!items.length)return;ask('Hreinsa allar mælingar?',`${items.length} mælingar verða fjarlægðar. Hægt að afturkalla.`,null,()=>{remember();items=[];save();render();$('big').innerHTML='–<small>m</small>'})});
+
+function ask(title,msg,val,cb){
+ const d=$('dlg');$('dt').textContent=title;$('dm').textContent=msg;
+ $('di').style.display=val===null?'none':'';$('di').value=val||'';$('dyes').textContent=val===null?'Hreinsa':'Vista';
+ const done=ok=>{d.close();$('dyes').onclick=$('dno').onclick=null;if(ok)cb($('di').value)};
+ $('dyes').onclick=()=>done(true);$('dno').onclick=()=>done(false);
+ $('di').onkeydown=e=>{if(e.key==='Enter')done(true)};
+ d.showModal();if(val!==null)$('di').focus();
+}
+
+if(!navigator.bluetooth)$('warn').classList.add('show');
+render();if(items[0])showLatest(items[0].m,false);sub();
+}
+</script>
+</body>
+</html>
